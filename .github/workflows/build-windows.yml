@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'release' || github.event.release.tag_name == 'v2.1.7'
     runs-on: windows-latest
     permissions:
       contents: write
