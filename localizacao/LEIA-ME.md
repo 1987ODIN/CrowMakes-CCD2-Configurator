@@ -1,4 +1,4 @@
-# Configurador 2.1.8 – Português
+# Configurador 2.1.9 – Português
 
 Edição pública de localização não oficial. Requer City Car Driving 2.0 adquirido na Steam, build 27466218.
 
@@ -14,3 +14,5 @@ O conteúdo dos diálogos foi adaptado para português com voz sintética não c
 A reprodução integral no jogo ainda não foi confirmada. Instalação técnica validada localmente. Executável não assinado.
 ## Opções novas
 Idiomas dos menus e áudio independentes. AMD FSR 2× experimental disponível quando a biblioteca nativa é detetada. Limite de FPS com intervalo em milissegundos. A geração de quadros não é ativada automaticamente.
+
+Tempo por frame: campo numérico em ms, sincronizado com o limite de FPS. 1000/ms. Não é uma garantia de frametime constante.
