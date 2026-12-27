@@ -12,3 +12,5 @@ A fonte original do jogo pode não mostrar todos os caracteres acentuados; a dob
 
 O conteúdo dos diálogos foi adaptado para português com voz sintética não clonada tiny-voca PT-PT (joserui, Apache-2.0). O instalador usa patches que contêm a nova gravação e referências aos metadados do banco local, sem distribuir o áudio original. Menus e tabela de localização são módulos próprios para adicionar um idioma. Este é um projeto de comunidade, sem afiliação com os responsáveis do jogo. A documentação Steam Workshop prevê localizações; a licença do modelo de voz não concede direitos sobre diálogos do jogo. Não assumir autorização para distribuição irrestrita de recursos de terceiros.
 A reprodução integral no jogo ainda não foi confirmada. Instalação técnica validada localmente. Executável não assinado.
+## Opções novas
+Idiomas dos menus e áudio independentes. AMD FSR 2× experimental disponível quando a biblioteca nativa é detetada. Limite de FPS com intervalo em milissegundos. A geração de quadros não é ativada automaticamente.
