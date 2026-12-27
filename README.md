@@ -2,12 +2,16 @@
 
 Ferramenta independente Windows x64, não oficial. Não é um launcher: **Guardar alterações** apenas grava as definições. Inicia o jogo pela Steam.
 
-## Edição pública (2.1.7)
+## Edição pública com português (2.1.8)
+- [Instalador com dobragem em português](https://github.com/1987ODIN/CrowMakes-CCD2-Configurator/releases/tag/v2.1.8-pt) inclui os quatro patches de voz e menus sem Galp/Repsol. Requer Steam build 27466218; reconstrói os bancos portugueses localmente a partir dos originais verificados. Não redistribui os bancos originais.
+- [Documentação da localização](localizacao/LEIA-ME.md). A reprodução integral em jogo ainda não está confirmada.
+
+## Edição pública sem localização (2.1.7)
 - Deteção da instalação Steam e das bibliotecas de jogos; seleção manual da pasta.
 - Monitor, resolução, HDR, qualidade gráfica, limite de FPS, som e opções adicionais.
 - Gestão de módulos locais por ficheiro e hash SHA-256, verificação de versão do jogo, deteção de conflitos e restauro das alterações conhecidas.
 - Não inclui conteúdos do jogo, arquivos PAK, bancos FMOD, logótipos, texturas, diálogos, traduções derivadas ou gravações do projeto pessoal. O gestor mostra módulos indisponíveis se os ficheiros não existirem.
-- O pacote pessoal de tradução portuguesa está em validação e não é distribuído neste repositório. A autorização de publicação fora do Workshop e dos conteúdos derivados permanece por confirmar.
+- Esta edição 2.1.7 não inclui a localização. A versão 2.1.8-pt inclui apenas o módulo de localização e dados necessários para o reconstruir, sem as marcas dos postos nem os bancos originais.
 
 ## Instalação
 1. Descarrega o instalador da edição pública na área Releases (ou compila abaixo).
