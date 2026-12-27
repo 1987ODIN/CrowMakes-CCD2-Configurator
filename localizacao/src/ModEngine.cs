@@ -62,7 +62,7 @@ sealed class ModEngine {
  public string ValidateGroup(string g){if(GroupState(g)=="Conflito")return "Ficheiro diferente, não será substituído.";if(!Ready(g))return "Ficheiro do mod ausente ou diferente.";foreach(var s in specs.Where(s=>s.Group==g)){var e=CheckRestorable(s);if(e!=null)return e;}return "";}
  static void AssertClosed(bool test){if(!test&&FindGame.Running())throw new InvalidOperationException("Fecha o jogo antes de aplicar ou restaurar mods.");}
  static void WriteTarget(Mutation op){if(ModKit.Sha(op.Target)!=op.Before)throw new IOException("O ficheiro mudou durante a operação: "+Path.GetFileName(op.Target));if(op.After=="-"){if(File.Exists(op.Target))File.Delete(op.Target);return;}Directory.CreateDirectory(Path.GetDirectoryName(op.Target));string tmp=op.Target+".launcher-"+Guid.NewGuid().ToString("N")+".tmp";try{File.Copy(op.Source,tmp,false);if(ModKit.Sha(tmp)!=op.After)throw new IOException("Falhou verificação antes da instalação.");if(File.Exists(op.Target))File.Replace(tmp,op.Target,null);else File.Move(tmp,op.Target);if(ModKit.Sha(op.Target)!=op.After)throw new IOException("Falhou verificação após instalação.");}finally{if(File.Exists(tmp))File.Delete(tmp);}}
- public string Apply(Dictionary<string,bool> desired,string cultureConfig=null,bool allowUnknownBuild=false,string nativeCulture=null){
+ public string Apply(Dictionary<string,bool> desired,string cultureConfig=null,bool allowUnknownBuild=false,string nativeCulture=null,string nativeVoice=null){
   AssertClosed(test);var ops=new List<Mutation>();var pending=new List<Action>();string build=test?ModKit.Build:ModKit.GameBuild(game);string tx=Path.Combine(archive,"Transactions",DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8));
   foreach(var s in specs){bool on;if(!desired.TryGetValue(s.Group,out on))continue;string target=Target(s),h=ModKit.Sha(target);if(on&&h==s.NewHash||!on&&(h==s.OldHash||s.OptionalOriginal&&h=="-"))continue;
    if(State(s)=="Conflito")throw new IOException("Conflito: "+Path.GetFileName(s.Target)+". Não foi substituído.");
@@ -74,13 +74,19 @@ sealed class ModEngine {
   }
   if(File.Exists(cultureConfig)){
    string raw=File.ReadAllText(cultureConfig),changed=raw; bool menu,voice;
-   if(desired.TryGetValue("menus",out menu)){
-    string old=Ini.Get(raw,"Internationalization","Culture"),next=menu?"pt":new[]{"en","de","fr","ru"}.Contains(nativeCulture)?nativeCulture:(old=="pt"||old=="pt-PT")?"en":old;
+   bool menuRequested=desired.TryGetValue("menus",out menu),voiceRequested=desired.TryGetValue("voices",out voice);
+   bool activeMenu=menuRequested?menu:specs.Any(x=>x.Group=="menus")&&GroupState("menus")=="Ativo";
+   bool activeVoice=voiceRequested?voice:specs.Any(x=>x.Group=="voices")&&GroupState("voices")=="Ativo";
+   if(menuRequested||nativeCulture!=null){
+    string old=Ini.Get(raw,"Internationalization","Culture");
+    string next=new[]{"en","de","fr","ru"}.Contains(nativeCulture)?nativeCulture:nativeCulture=="pt"?(activeMenu?"pt":"en"):menuRequested&&menu?"pt":(old=="pt"||old=="pt-PT")?"en":old;
     if(!String.IsNullOrEmpty(old)&&old!=next)changed=Ini.Set(changed,"Internationalization","Culture",next);
-    if(!String.IsNullOrEmpty(Ini.Get(raw,"Game","Language")))changed=Ini.Set(changed,"Game","Language",next);
+    if(!String.IsNullOrEmpty(Ini.Get(raw,"Game","Language"))&&!String.IsNullOrEmpty(next))changed=Ini.Set(changed,"Game","Language",next);
    }
-   if(desired.TryGetValue("voices",out voice)){
-    string old=Ini.Get(raw,"Game","Voice");if(!String.IsNullOrEmpty(old)&&(voice||old=="pt"||old=="pt-PT"))changed=Ini.Set(changed,"Game","Voice",voice?"pt":"en");
+   if(voiceRequested||nativeVoice!=null){
+    string old=Ini.Get(raw,"Game","Voice");
+    string next=new[]{"en","ru"}.Contains(nativeVoice)?nativeVoice:nativeVoice=="pt"?(activeVoice?"pt":"en"):voiceRequested&&voice?"pt":(old=="pt"||old=="pt-PT")?"en":old;
+    if(!String.IsNullOrEmpty(old)&&old!=next)changed=Ini.Set(changed,"Game","Voice",next);
    }
    if(raw!=changed){Directory.CreateDirectory(tx);string temp=Path.Combine(tx,"Idiomas-new.ini");File.WriteAllText(temp,changed,new UTF8Encoding(false));ops.Add(new Mutation{Target=cultureConfig,Before=ModKit.Sha(cultureConfig),After=ModKit.Sha(temp),Source=temp});}
   }
