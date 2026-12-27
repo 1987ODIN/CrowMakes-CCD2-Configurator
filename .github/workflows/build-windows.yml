@@ -1,0 +1,39 @@
+name: Build Windows installer
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        shell: powershell
+        run: .\build.ps1
+      - name: Test installer
+        shell: powershell
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'CCD2-Installer-Test'
+          $p = Start-Process -FilePath '.\dist\Configurador-2.1.7-Setup.exe' -ArgumentList ('--selftest "'+$target+'"') -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Installer self-test failed' }
+          if (!(Test-Path -LiteralPath (Join-Path $target 'Configurador.exe'))) { throw 'Installer output missing' }
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Configurador-2.1.7-Setup
+          path: |
+            dist/Configurador-2.1.7-Setup.exe
+            dist/SHA256.txt
+          if-no-files-found: error
+      - name: Attach installer to release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$env:RELEASE_TAG" dist/Configurador-2.1.7-Setup.exe dist/SHA256.txt
