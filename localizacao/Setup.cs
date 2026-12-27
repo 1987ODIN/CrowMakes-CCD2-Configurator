@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using System.Drawing;
 using System.Text;
 static class Setup {
- const string Version="2.1.8";
+ const string Version="2.1.9";
 #if PESSOAL
  const string Edition="Pessoal";
 #else
